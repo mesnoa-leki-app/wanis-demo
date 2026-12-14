@@ -1,0 +1,27 @@
+const puppeteer = require("/home/sandbox/apps/wanis-app/node_modules/puppeteer-core");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"], headless: "new" });
+  const p = await b.newPage();
+  await p.setViewport({ width: 390, height: 800 });
+  const msgs = [];
+  p.on("pageerror", (e) => msgs.push("pageerror:" + e.message.slice(0, 90)));
+  p.on("console", (m) => { if (m.type() === "error") msgs.push("console:" + m.text().slice(0, 90)); });
+  p.on("requestfailed", (r) => msgs.push("reqfail:" + r.url().slice(-40)));
+  await p.goto("https://mesnoa-leki-app.github.io/wanis-demo/", { waitUntil: "networkidle2" });
+  await p.evaluate(() => { location.hash = "#/signin"; }); await wait(300);
+  await p.evaluate(() => { document.getElementById("em").value = "layla@example.invalid"; document.getElementById("pw").value = "demo1234"; document.querySelector("form").requestSubmit(); });
+  await wait(300);
+  await p.type("#jbody", "سطر اتكتب من النسخة الثابتة.");
+  await p.evaluate(() => document.querySelector("form").requestSubmit());
+  await wait(400);
+  const state = await p.evaluate(() => JSON.parse(localStorage.getItem("wanis_demo_v1")));
+  const mine = state.users["layla@example.invalid"];
+  console.log("journal entries:", mine.journal.length, "first:", (mine.journal[0] || {}).body);
+  await p.evaluate(() => { location.hash = "#/app/journal"; }); await wait(350);
+  const visible = await p.evaluate(() => document.body.innerText.includes("سطر اتكتب من النسخة الثابتة"));
+  console.log("visible in journal screen:", visible);
+  await p.screenshot({ path: "/downloads/stage2/demo-390-journal.png" });
+  console.log("messages:", msgs.length ? msgs : "none");
+  await b.close();
+})();
