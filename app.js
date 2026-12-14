@@ -46,7 +46,7 @@ function head() {
   return `<header class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:12px;border-bottom:1px solid var(--line)">
     <a href="#/" style="display:flex;align-items:baseline;gap:8px;text-decoration:none;color:inherit">
       <span style="font-size:19px;font-weight:600">${esc(t("brand"))}</span>
-      <span class="tiny">${esc(t("brand_note"))}</span>
+      <span class="tiny brand-note">${esc(t("brand_note"))}</span>
     </a>
     <div style="display:flex;align-items:center;gap:8px">
       <button class="btn btn-sm btn-secondary" onclick="toggleTheme()">${ST.theme === "dark" ? "◑" : "◐"}</button>
