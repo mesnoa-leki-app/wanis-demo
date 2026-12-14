@@ -156,6 +156,13 @@ function dashboard() {
       <p class="small" style="margin-top:6px">${user.memory ? esc(t("dash_memory_on")) : esc(t("dash_memory_off"))}</p>
     </section>
     <section class="card">
+      <h2 style="font-size:17px;font-weight:600">${esc(t("journal_mood"))}</h2>
+      <div class="mood-row">
+        ${[["low","😢"],["anxious","😰"],["tired","😴"],["ok","🙂"],["good","😄"]].map(([k,e]) => `<button class="mood-btn" aria-pressed="${user.mood === k}" onclick="setMood('${k}')"><span class="mood-emoji" aria-hidden="true">${e}</span><span>${esc(t("mood_" + k))}</span></button>`).join("")}
+      </div>
+    </section>
+
+    <section class="card">
       <h2 style="font-size:17px;font-weight:600">${esc(t("dash_today"))}</h2>
       <p class="small" style="margin-top:4px">${esc(t("dash_today_sub"))}</p>
       <form onsubmit="addJournal(event)" style="display:grid;gap:8px;margin-top:12px">
@@ -310,6 +317,10 @@ function progress() {
   <main class="wrap" style="padding-top:16px;display:grid;gap:14px">
     ${demoNotice(true)}
     <section><h1 style="font-size:24px;font-weight:600">${esc(t("progress_title"))}</h1><p class="small" style="margin-top:6px">${esc(t("progress_sub"))}</p></section>
+    <section class="card" style="display:grid;place-items:center;gap:10px">
+      ${ring(user.goals.reduce((n,g)=>n+g.milestones.length,0) ? Math.round((milestones / user.goals.reduce((n,g)=>n+g.milestones.length,0)) * 100) : 0)}
+      <p class="tiny">${esc(t("progress_sub"))}</p>
+    </section>
     <section style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
       ${stats.map(([k, v]) => `<div class="card" style="text-align:center;padding:16px 10px"><p style="font-size:24px;font-weight:600">${v}</p><p class="tiny" style="margin-top:4px">${esc(k)}</p></div>`).join("")}
     </section>
@@ -380,6 +391,20 @@ function chat() {
   </main>
   ${nav("/app")}`;
 }
+
+function ring(pct) {
+  const r = 62, c = 2 * Math.PI * r;
+  return `<div class="ring-wrap" role="img" aria-label="${pct}%">
+    <svg width="160" height="160" viewBox="0 0 160 160">
+      <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--clay-deep)"/><stop offset="100%" stop-color="var(--clay)"/></linearGradient></defs>
+      <circle cx="80" cy="80" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/>
+      <circle cx="80" cy="80" r="${r}" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(pct/100)*c} ${c}" transform="rotate(-90 80 80)"/>
+    </svg>
+    <span class="ring-value">${pct}%</span>
+  </div>`;
+}
+
+function setMood(k) { u().mood = k; persist(); render(); }
 
 /* ---------- actions ---------- */
 function toggleTheme() { ST.theme = ST.theme === "dark" ? "light" : "dark"; persist(); render(); }
