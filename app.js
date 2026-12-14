@@ -319,7 +319,7 @@ function progress() {
     <section><h1 style="font-size:24px;font-weight:600">${esc(t("progress_title"))}</h1><p class="small" style="margin-top:6px">${esc(t("progress_sub"))}</p></section>
     <section class="card" style="display:grid;place-items:center;gap:10px">
       ${ring(user.goals.reduce((n,g)=>n+g.milestones.length,0) ? Math.round((milestones / user.goals.reduce((n,g)=>n+g.milestones.length,0)) * 100) : 0)}
-      <p class="tiny">${esc(t("progress_sub"))}</p>
+      <p class="tiny">${esc(t("stat_milestones"))}</p>
     </section>
     <section style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
       ${stats.map(([k, v]) => `<div class="card" style="text-align:center;padding:16px 10px"><p style="font-size:24px;font-weight:600">${v}</p><p class="tiny" style="margin-top:4px">${esc(k)}</p></div>`).join("")}
